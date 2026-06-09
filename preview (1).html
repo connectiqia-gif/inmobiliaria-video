@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🏠 Generador de Videos Inmobiliarios con IA</title>
+  <style>
+    :root {
+      --navy: #1a1a2e;
+      --blue: #0f3460;
+      --accent: #e94560;
+      --gold: #f5a623;
+      --light: #f8f9fa;
+      --text: #2d3748;
+      --muted: #718096;
+      --border: #e2e8f0;
+      --green: #38a169;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, var(--navy) 0%, #16213e 50%, var(--blue) 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .wrapper {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      text-align: center;
+      padding: 40px 20px 30px;
+      color: white;
+    }
+    .header .logo { font-size: 64px; margin-bottom: 12px; }
+    .header h1 {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+    }
+    .header h1 span { color: var(--gold); }
+    .header p { font-size: 17px; opacity: 0.8; line-height: 1.6; }
+    .badge-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+    .badge {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: white;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      backdrop-filter: blur(4px);
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      margin-bottom: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border);
+    }
+    .section-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--blue), var(--accent));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+
+    /* ── GRID ── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    @media (max-width: 560px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .card { padding: 24px; }
+    }
+
+    /* ── FIELDS ── */
+    .field { margin-bottom: 20px; }
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 7px;
+    }
+    label .req { color: var(--accent); }
+    label .hint { font-weight: 400; color: var(--muted); margin-left: 4px; }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      color: var(--text);
+      background: var(--light);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(15,52,96,0.12);
+      background: white;
+    }
+
+    textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+
+    select { cursor: pointer; }
+
+    /* ── PROPERTY TYPE CARDS ── */
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 10px;
+    }
+    .type-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--light);
+    }
+    .type-card:hover { border-color: var(--blue); background: #eef2f9; }
+    .type-card.selected {
+      border-color: var(--blue);
+      background: linear-gradient(135deg, #eef2f9, #dce8f9);
+      box-shadow: 0 4px 12px rgba(15,52,96,0.15);
+    }
+    .type-card .emoji { font-size: 28px; margin-bottom: 6px; }
+    .type-card .label { font-size: 13px; font-weight: 600; color: var(--text); }
+    .type-card input { display: none; }
+
+    /* ── IMAGE UPLOAD ── */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 30px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--light);
+      position: relative;
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--blue);
+      background: #eef2f9;
+    }
+    .upload-zone input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%;
+    }
+    .upload-zone .upload-icon { font-size: 40px; margin-bottom: 10px; }
+    .upload-zone p { color: var(--muted); font-size: 15px; }
+    .upload-zone strong { color: var(--blue); }
+
+    .image-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .preview-item {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      aspect-ratio: 4/3;
+    }
+    .preview-item img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+    .preview-item .remove-btn {
+      position: absolute;
+      top: 5px; right: 5px;
+      background: rgba(233,69,96,0.9);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 24px; height: 24px;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .preview-item .main-badge {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(15,52,96,0.85);
+      color: white;
+      font-size: 10px;
+      text-align: center;
+      padding: 3px;
+    }
+    .img-count {
+      display: inline-block;
+      background: var(--blue);
+      color: white;
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    /* ── EXTRAS CHECKBOXES ── */
+    .extras-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 8px;
+    }
+    .extra-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 14px;
+      color: var(--text);
+      user-select: none;
+    }
+    .extra-item:hover { border-color: var(--blue); background: #eef2f9; }
+    .extra-item input[type="checkbox"] { accent-color: var(--blue); width: 16px; height: 16px; }
+    .extra-item.checked { border-color: var(--blue); background: #eef2f9; }
+
+    /* ── SUBMIT BUTTON ── */
+    .submit-btn {
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(135deg, var(--blue) 0%, var(--accent) 100%);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      letter-spacing: 0.3px;
+    }
+    .submit-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(233,69,96,0.4);
+    }
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ── PROGRESS ── */
+    .progress-container {
+      display: none;
+      margin-top: 24px;
+    }
+    .progress-bar-wrap {
+      background: var(--border);
+      border-radius: 100px;
+      height: 10px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), var(--accent));
+      border-radius: 100px;
+      width: 0%;
+      transition: width 0.5s ease;
+      animation: shimmer 1.5s infinite;
+    }
+    @keyframes shimmer {
+      0% { filter: brightness(1); }
+      50% { filter: brightness(1.2); }
+      100% { filter: brightness(1); }
+    }
+    .progress-status {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    .progress-steps {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 16px;
+    }
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      flex: 1;
+      text-align: center;
+    }
+    .step-dot {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+    .step.active .step-dot { background: var(--blue); color: white; }
+    .step.done .step-dot { background: var(--green); color: white; }
+
+    /* ── SUCCESS MESSAGE ── */
+    .success-msg {
+      display: none;
+      background: linear-gradient(135deg, #f0fff4, #c6f6d5);
+      border: 2px solid var(--green);
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+      margin-top: 20px;
+    }
+    .success-msg h3 { color: var(--green); font-size: 22px; margin-bottom: 8px; }
+    .success-msg p { color: var(--text); }
+
+    /* ── COST INFO ── */
+    .cost-box {
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border: 1px solid #f59e0b;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      font-size: 14px;
+      color: #92400e;
+    }
+    .cost-box strong { color: #78350f; }
+
+    /* ── FOOTER ── */
+    .page-footer {
+      text-align: center;
+      color: rgba(255,255,255,0.5);
+      font-size: 13px;
+      padding: 20px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo">🏠</div>
+    <h1>Genera tu <span>Video Inmobiliario</span><br>con Inteligencia Artificial</h1>
+    <p>Rellena el formulario y en pocos minutos tendrás un video<br>profesional con avatar IA y voz natural listo para publicar.</p>
+    <div class="badge-row">
+      <span class="badge">🎬 Avatar IA Realista</span>
+      <span class="badge">🔊 Voz Natural Española</span>
+      <span class="badge">📱 Formato Reels/TikTok</span>
+      <span class="badge">⚡ Listo en ~3 min</span>
+    </div>
+  </div>
+
+  <!-- FORM -->
+  <form id="videoForm">
+
+    <!-- SECCIÓN 1: TIPO DE PROPIEDAD -->
+    <div class="card">
+      <div class="section-title">
+        <div class="section-icon">🏘️</div>
+        Tipo de Propiedad <span class="req">*</span>
+      </div>
+
+      <div class="type-grid">
+        <label class="type-card selected">
+          <input type="radio" name="propiedad_tipo" value="Piso" checked>
+          <div class="emoji">🏢</div>
+          <div class="label">Piso</div>
+        </label>
+        <label class="type-card">
+          <input type="radio" name="propiedad_tipo" value="Casa">
+          <div class="emoji">🏠</div>
+          <div class="label">Casa</div>
+        </label>
+        <label class="type-card">
+          <input type="radio" name="propiedad_tipo" value="Chalet">
+          <div class="emoji">🏡</div>
+          <div class="label">Chalet</div>
+        </label>
+        <label class="type-card">
+          <input type="radio" name="propiedad_tipo" value="Ático">
+          <div class="emoji">🌇</div>
+          <div class="label">Ático</div>
+        </label>
+        <label class="type-card">
+          <input type="radio" name="propiedad_tipo" value="Local Comercial">
+          <div class="emoji">🏪</div>
+          <div class="label">Local</div>
+        </label>
+        <label class="type-card">
+          <input type="radio" name="propiedad_tipo" value="Oficina">
+          <div class="emoji">🏬</div>
+          <div class="label">Oficina</div>
+        </label>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 2: DATOS DE LA PROPIEDAD -->
+    <div class="card">
+      <div class="section-title">
+        <div class="section-icon">📋</div>
+        Datos de la Propiedad
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Dirección <span class="req">*</span></label>
+          <input type="text" name="direccion" placeholder="Calle Gran Vía 45, Madrid" required>
+        </div>
+        <div class="field">
+          <label>Precio de Venta <span class="req">*</span></label>
+          <input type="text" name="precio" placeholder="€ 285.000" required>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label>Habitaciones</label>
+          <input type="number" name="habitaciones" placeholder="3" min="0" max="20">
+        </div>
+        <div class="field">
+          <label>Baños</label>
+          <input type="number" name="banos" placeholder="2" min="0" max="10">
+        </div>
+        <div class="field">
+          <label>Metros Cuadrados</label>
+          <input type="number" name="metros" placeholder="95" min="1">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>
+          Descripción Detallada <span class="req">*</span>
+          <span class="hint">— Cuanto más detallada, mejor el video</span>
+        </label>
+        <textarea name="descripcion" placeholder="Describe la propiedad: luminosidad, distribución, estado, reformas, vistas, orientación, vecindario, transporte cercano, colegios, supermercados... Cuéntanos los puntos fuertes que quieres destacar." required></textarea>
+        <div id="charCount" style="text-align:right; color: var(--muted); font-size: 12px; margin-top: 4px;">0 / 1000 caracteres recomendados</div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 3: EXTRAS -->
+    <div class="card">
+      <div class="section-title">
+        <div class="section-icon">✨</div>
+        Características Adicionales
+      </div>
+
+      <div class="extras-grid">
+        <label class="extra-item">
+          <input type="checkbox" name="extras[]" value="Garaje incluido"> 🚗 Garaje
+        </label>
+        <label class="extra-item">
+          <input type="checkbox" name="extras[]" value="Piscina comunitaria"> 🏊 Piscina
+        </label>
+        <label class="extra-item">
+          <input type="checkbox" name="extras[]" value="Terraza"> 🌿 Terraza
+        </label>
+        <label class="extra-item">
+          <input type="checkbox" name="extras[]" value="Jardín privado"> 🌳 Jardín
+        </label>
+        <label class="extra-item">
+          <input type="checkbox" name="extras[]" value="Ascensor"> 🛗 Ascensor
+        </label>
+        <label class="extra-item">
+          <input type="checkbox" name="extras[]" value="Aire acondicionado"> ❄️ Aire Acond.
+        </label>
+        <label class="extra-item">
+          <input type="checkbox" name="extras[]" value="Calefacción central"> 🔥 Calefacción
+        </label>
+        <label class="extra-item">
+          <input type="checkbox" name="extras[]" value="Trastero"> 📦 Trastero
+        </label>
+        <label class="extra-item">
+          <input type="checkbox" name="extras[]" value="Reformado recientemente"> 🔨 Reformado
+        </label>
+        <label class="extra-item">
+          <input type="checkbox" name="extras[]" value="Certificado energético A"> ⚡ Cert. A/B
+        </label>
+        <label class="extra-item">
+          <input type="checkbox" name="extras[]" value="Vistas al mar"> 🌊 Vistas Mar
+        </label>
+        <label class="extra-item">
+          <input type="checkbox" name="extras[]" value="Zona muy tranquila"> 🌙 Zona Tranquila
+        </label>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 4: FOTOS -->
+    <div class="card">
+      <div class="section-title">
+        <div class="section-icon">📸</div>
+        Fotografías de la Propiedad
+        <span style="font-size:13px; font-weight:400; color:var(--muted); margin-left: auto;">Recomendado: 5-10 fotos</span>
+      </div>
+
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="imageInput" accept="image/*" multiple>
+        <div class="upload-icon">📷</div>
+        <p><strong>Arrastra las fotos aquí</strong> o haz clic para seleccionar</p>
+        <p style="font-size: 13px; margin-top: 6px;">JPG, PNG, WEBP • Máx. 10 MB por imagen • La 1ª foto será la portada</p>
+      </div>
+
+      <div class="image-preview-grid" id="previewGrid"></div>
+      <div id="imgCountBadge" style="display:none;">
+        <span class="img-count" id="imgCountText">0 fotos seleccionadas</span>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 5: CONTACTO -->
+    <div class="card">
+      <div class="section-title">
+        <div class="section-icon">👤</div>
+        Datos del Agente
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Tu Nombre <span class="req">*</span></label>
+          <input type="text" name="agente_nombre" placeholder="María García" required>
+        </div>
+        <div class="field">
+          <label>Email <span class="req">*</span> <span class="hint">— para recibir el video</span></label>
+          <input type="email" name="email_contacto" placeholder="maria@inmobiliaria.com" required>
+        </div>
+        <div class="field">
+          <label>Teléfono de Contacto</label>
+          <input type="tel" name="telefono" placeholder="+34 600 000 000">
+        </div>
+        <div class="field">
+          <label>Idioma del Video</label>
+          <select name="idioma">
+            <option value="es">🇪🇸 Español</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="ca">🏳️ Català</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- COST INFO -->
+    <div class="cost-box">
+      💡 <strong>Coste estimado por video:</strong> ~$1–2 USD (HeyGen Avatar III + GPT-4o) · 45-60 segundos · Formato 9:16 para Reels, TikTok y YouTube Shorts
+    </div>
+
+    <!-- SUBMIT -->
+    <button type="submit" class="submit-btn" id="submitBtn">
+      🎬 Generar Video con IA
+    </button>
+
+    <!-- PROGRESS -->
+    <div class="progress-container" id="progressContainer">
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="progress-status" id="progressStatus">Iniciando generación...</div>
+      <div class="progress-steps">
+        <div class="step" id="step1">
+          <div class="step-dot">✍️</div>
+          <span>Generando guion</span>
+        </div>
+        <div class="step" id="step2">
+          <div class="step-dot">🎬</div>
+          <span>Creando avatar</span>
+        </div>
+        <div class="step" id="step3">
+          <div class="step-dot">🔊</div>
+          <span>Añadiendo voz</span>
+        </div>
+        <div class="step" id="step4">
+          <div class="step-dot">✅</div>
+          <span>Video listo</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="success-msg" id="successMsg">
+      <h3>🎉 ¡Solicitud Enviada!</h3>
+      <p>Tu video se está generando. Recibirás un email en <strong id="userEmail"></strong> cuando esté listo (aprox. 3-5 minutos).</p>
+    </div>
+
+  </form>
+
+  <div class="page-footer">
+    Powered by GPT-4o + HeyGen Avatar AI · Formato optimizado para redes sociales
+  </div>
+</div>
+
+<script>
+  // ── WEBHOOK URL ── Cambia esto por la URL de tu n8n
+  const WEBHOOK_URL = 'https://realestate-auto.app.n8n.cloud/webhook/inmobiliaria-video';
+
+  // ── Tipo de propiedad ──
+  document.querySelectorAll('.type-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+    });
+  });
+
+  // ── Extras ──
+  document.querySelectorAll('.extra-item').forEach(item => {
+    item.addEventListener('change', () => {
+      item.classList.toggle('checked', item.querySelector('input').checked);
+    });
+  });
+
+  // ── Contador de caracteres ──
+  const descTextarea = document.querySelector('textarea[name="descripcion"]');
+  const charCount = document.getElementById('charCount');
+  descTextarea.addEventListener('input', () => {
+    const len = descTextarea.value.length;
+    charCount.textContent = `${len} / 1000 caracteres recomendados`;
+    charCount.style.color = len >= 200 ? 'var(--green)' : 'var(--muted)';
+  });
+
+  // ── Upload de imágenes ──
+  let selectedFiles = [];
+  const imageInput = document.getElementById('imageInput');
+  const previewGrid = document.getElementById('previewGrid');
+  const imgCountBadge = document.getElementById('imgCountBadge');
+  const imgCountText = document.getElementById('imgCountText');
+  const uploadZone = document.getElementById('uploadZone');
+
+  uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+  uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+  uploadZone.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadZone.classList.remove('drag-over');
+    handleFiles([...e.dataTransfer.files]);
+  });
+
+  imageInput.addEventListener('change', e => handleFiles([...e.target.files]));
+
+  function handleFiles(files) {
+    const imageFiles = files.filter(f => f.type.startsWith('image/'));
+    selectedFiles = [...selectedFiles, ...imageFiles].slice(0, 15);
+    renderPreviews();
+  }
+
+  function renderPreviews() {
+    previewGrid.innerHTML = '';
+    selectedFiles.forEach((file, i) => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const div = document.createElement('div');
+        div.className = 'preview-item';
+        div.innerHTML = `
+          <img src="${e.target.result}" alt="Foto ${i+1}">
+          ${i === 0 ? '<div class="main-badge">📸 Portada</div>' : ''}
+          <button class="remove-btn" onclick="removeImage(${i})">✕</button>
+        `;
+        previewGrid.appendChild(div);
+      };
+      reader.readAsDataURL(file);
+    });
+    imgCountBadge.style.display = selectedFiles.length > 0 ? 'block' : 'none';
+    imgCountText.textContent = `${selectedFiles.length} foto${selectedFiles.length !== 1 ? 's' : ''} seleccionada${selectedFiles.length !== 1 ? 's' : ''}`;
+  }
+
+  window.removeImage = function(index) {
+    selectedFiles.splice(index, 1);
+    renderPreviews();
+  };
+
+  // ── Convertir imágenes a base64 ──
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ── Progress animation ──
+  let progressInterval;
+  function startProgress() {
+    const bar = document.getElementById('progressBar');
+    const status = document.getElementById('progressStatus');
+    const steps = [
+      { pct: 20, msg: '✍️ GPT-4o está redactando el guion perfecto...', step: 'step1' },
+      { pct: 45, msg: '🎬 HeyGen está animando tu avatar IA...', step: 'step2' },
+      { pct: 70, msg: '🔊 Añadiendo la voz natural en español...', step: 'step3' },
+      { pct: 90, msg: '🎨 Renderizando el video final...', step: 'step4' },
+    ];
+    let current = 0;
+    document.getElementById('step1').classList.add('active');
+    bar.style.width = '5%';
+    progressInterval = setInterval(() => {
+      if (current < steps.length) {
+        const s = steps[current];
+        bar.style.width = s.pct + '%';
+        status.textContent = s.msg;
+        document.getElementById(s.step).classList.add('active');
+        if (current > 0) document.getElementById(steps[current - 1].step).classList.replace('active', 'done');
+        current++;
+      }
+    }, 15000);
+  }
+
+  function stopProgress(success) {
+    clearInterval(progressInterval);
+    const bar = document.getElementById('progressBar');
+    bar.style.width = '100%';
+    if (success) {
+      document.getElementById('progressStatus').textContent = '✅ ¡Video generado con éxito!';
+      document.querySelectorAll('.step').forEach(s => { s.classList.remove('active'); s.classList.add('done'); });
+    }
+  }
+
+  // ── SUBMIT ──
+  document.getElementById('videoForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const submitBtn = document.getElementById('submitBtn');
+    const progressContainer = document.getElementById('progressContainer');
+    const successMsg = document.getElementById('successMsg');
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = '⏳ Enviando datos...';
+    progressContainer.style.display = 'block';
+    startProgress();
+
+    try {
+      // Recopilar datos del formulario
+      const formData = new FormData(this);
+      const data = {};
+      for (let [key, value] of formData.entries()) {
+        if (key === 'extras[]') {
+          if (!data.extras) data.extras = [];
+          data.extras.push(value);
+        } else {
+          data[key] = value;
+        }
+      }
+      if (data.extras) data.extras = data.extras.join(', ');
+
+      // Convertir imágenes a base64
+      if (selectedFiles.length > 0) {
+        const base64Images = await Promise.all(selectedFiles.map(fileToBase64));
+        data.imagenes = base64Images;
+      }
+
+      // Enviar al webhook de n8n
+      const response = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      stopProgress(true);
+      document.getElementById('userEmail').textContent = data.email_contacto || 'tu correo';
+      successMsg.style.display = 'block';
+
+      submitBtn.textContent = '✅ Solicitud Enviada';
+      submitBtn.style.background = 'linear-gradient(135deg, var(--green), #276749)';
+
+      // Si la respuesta es HTML de descarga, abrir en nueva ventana
+      const contentType = response.headers.get('content-type') || '';
+      if (contentType.includes('text/html')) {
+        const html = await response.text();
+        const win = window.open('', '_blank');
+        win.document.write(html);
+        win.document.close();
+      }
+
+    } catch (error) {
+      stopProgress(false);
+      document.getElementById('progressStatus').textContent = '❌ Error: ' + error.message;
+      submitBtn.disabled = false;
+      submitBtn.textContent = '🔄 Reintentar';
+      console.error('Error:', error);
+    }
+  });
+</script>
+</body>
+</html>
